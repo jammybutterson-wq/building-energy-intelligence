@@ -42,7 +42,7 @@ SELECT
     daily_weather.daily_average_temperature,
     daily_weather.daily_total_precipitation
 FROM daily_electricity
-JOIN daily_weather
+LEFT JOIN daily_weather
     ON daily_electricity.date = daily_weather.date
     AND daily_electricity.site_id = daily_weather.site_id
 ORDER BY

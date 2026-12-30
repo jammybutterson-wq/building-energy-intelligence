@@ -80,9 +80,12 @@ anomaly_results = len(
     anomaly_df["meter"].unique()
 )
 
-unique_site = len(
-    building_detail_df["site_id"].unique()
-)
+result = connection.execute("""
+    SELECT COUNT(DISTINCT site_id)
+    FROM weather
+""").fetchone()
+
+unique_site = result[0]
 
 
 # -------------------------
@@ -286,8 +289,16 @@ with col2:
 
     st.write("Electricity vs temperature")
 
-    st.scatter_chart(
-        selected_df,
-        x="daily_average_temperature",
-        y="daily_average_electricity"
-    )
+    if selected_df["daily_average_temperature"].isna().all():
+        st.info("No weather data available for this site")
+
+        
+
+    else:
+        st.scatter_chart(
+                selected_df,
+                x="daily_average_temperature",
+                y="daily_average_electricity"
+            )
+
+   
