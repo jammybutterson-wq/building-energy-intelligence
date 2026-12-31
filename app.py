@@ -38,7 +38,6 @@ def get_connection():
     """)
     return connection
 
-connection = get_connection()
 
 @st.cache_data
 def run_query(query,parameters=None):
@@ -71,23 +70,23 @@ with open("sql/dashboard_building_detail.sql") as file:
 # KPI VALUES
 # -------------------------
 
-result = connection.execute("""
-    SELECT COUNT(DISTINCT meter)
+result = run_query("""
+    SELECT COUNT(DISTINCT meter) AS building_count
     FROM building_dimension
-""").fetchone()
+""")
 
-meters = result[0]
+meters = result.iloc[0]["building_count"]
 
 anomaly_results = len(
     anomaly_df["meter"].unique()
 )
 
-result = connection.execute("""
-    SELECT COUNT(DISTINCT site_id)
+result = run_query("""
+    SELECT COUNT(DISTINCT site_id) AS site_count
     FROM weather
-""").fetchone()
+""")
 
-unique_site = result[0]
+unique_site = result.iloc[0]["site_count"]
 
 type_counts_df = run_query("""
 SELECT primaryspaceusage, COUNT(*) AS building_count
