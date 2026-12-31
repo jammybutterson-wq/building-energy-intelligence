@@ -36,8 +36,8 @@ SELECT
     daily_electricity.meter,
     daily_electricity.site_id,
     daily_electricity.sqm,
-    daily_electricity.primaryspaceusage,
-    daily_electricity.sub_primaryspaceusage,
+    COALESCE(daily_electricity.primaryspaceusage,'Unknown') AS primaryspaceusage,
+    COALESCE(daily_electricity.sub_primaryspaceusage,'Unknown') AS sub_primaryspaceusage,
     daily_electricity.daily_average_electricity,
     daily_weather.daily_average_temperature,
     daily_weather.daily_total_precipitation

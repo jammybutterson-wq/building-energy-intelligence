@@ -87,6 +87,10 @@ result = connection.execute("""
 
 unique_site = result[0]
 
+type_counts_df = connection.execute("""
+SELECT primaryspaceusage, COUNT(*) AS building_count
+FROM building_dimension
+GROUP BY primaryspaceusage""").fetchdf()
 
 # -------------------------
 # DASHBOARD HEADER
@@ -215,8 +219,19 @@ with col3:
 selected_anomaly_df = anomaly_df[
     anomaly_df["meter"] == selected_building
 ]
+selected_type_df = type_counts_df[type_counts_df['primaryspaceusage'] == primaryspaceusage]
 
-if selected_anomaly_df.empty:
+if selected_type_df.empty or selected_type_df.iloc[0]["building_count"] < 20:
+    st.subheader("Anomaly status: Not assessed"
+                 )
+    st.write("Fewer than 20 buildings of a known, matching type to compare with.")
+
+    
+
+
+
+
+elif selected_anomaly_df.empty:
 
     st.subheader(
         "Anomaly status: Not flagged"

@@ -98,3 +98,5 @@ It also shows the building's daily electricity trend and the relationship betwee
 - Weather analysis was limited to sites with usable location information, so not every site in the electricity dataset could be included.
 - Missing readings, gaps and other data-quality issues may influence the results despite the quality-filtering process.
 - Comparing buildings within the same building type provides useful peer context, but does not account for every operational factor that may affect electricity consumption.
+
+- 81 of the 1,512 buildings were not assessed for anomalies. Of these, 19 had no building type recorded (all at the Swan site), preventing comparison with similar buildings. The remaining 62 belonged to building-type groups with fewer than the minimum 20 buildings required for a meaningful median comparison. Not assessed means no anomaly judgement was made; it does not mean the buildings are performing normally or have no anomalies.
