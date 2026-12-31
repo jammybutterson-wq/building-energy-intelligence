@@ -10,6 +10,7 @@ WITH daily_electricity AS (
     FROM electricity_readings
     JOIN building_dimension
         ON electricity_readings.meter = building_dimension.meter
+    WHERE electricity_readings.meter = ?
     GROUP BY
         date,
         electricity_readings.meter,

@@ -15,27 +15,36 @@ st.set_page_config(
 # -------------------------
 # DATA SETUP
 # -------------------------
+@st.cache_resource
+def get_connection():
+    connection = duckdb.connect()
 
-connection = duckdb.connect()
+    connection.execute("""
+        CREATE OR REPLACE VIEW electricity_readings AS
+        SELECT *
+        FROM read_parquet('data/processed/electricity_long_*.parquet')
+    """)
 
-connection.execute("""
-    CREATE OR REPLACE VIEW electricity_readings AS
-    SELECT *
-    FROM read_parquet('data/processed/electricity_long_*.parquet')
-""")
+    connection.execute("""
+        CREATE OR REPLACE VIEW building_dimension AS
+        SELECT *
+        FROM read_csv_auto('data/processed/building_dimension.csv')
+    """)
 
-connection.execute("""
-    CREATE OR REPLACE VIEW building_dimension AS
-    SELECT *
-    FROM read_csv_auto('data/processed/building_dimension.csv')
-""")
+    connection.execute("""
+        CREATE OR REPLACE VIEW weather AS
+        SELECT *
+        FROM read_parquet('data/processed/weather_hourly.parquet')
+    """)
+    return connection
 
-connection.execute("""
-    CREATE OR REPLACE VIEW weather AS
-    SELECT *
-    FROM read_parquet('data/processed/weather_hourly.parquet')
-""")
+connection = get_connection()
 
+@st.cache_data
+def run_query(query,parameters=None):
+    cursor = get_connection().cursor()
+    result = cursor.execute(query,parameters).fetchdf()
+    return result
 
 # -------------------------
 # LOAD DASHBOARD QUERIES
@@ -44,25 +53,18 @@ connection.execute("""
 with open("sql/dashboard_building_type.sql") as file:
     building_type_query = file.read()
 
-building_type_df = connection.execute(
-    building_type_query
-).fetchdf()
+building_type_df = run_query(building_type_query)
 
 
 with open("sql/dashboard_anomalies.sql") as file:
     anomaly_query = file.read()
 
-anomaly_df = connection.execute(
-    anomaly_query
-).fetchdf()
+anomaly_df = run_query(anomaly_query)
 
 
 with open("sql/dashboard_building_detail.sql") as file:
     building_detail_query = file.read()
 
-building_detail_df = connection.execute(
-    building_detail_query
-).fetchdf()
 
 
 # -------------------------
@@ -87,10 +89,14 @@ result = connection.execute("""
 
 unique_site = result[0]
 
-type_counts_df = connection.execute("""
+type_counts_df = run_query("""
 SELECT primaryspaceusage, COUNT(*) AS building_count
 FROM building_dimension
-GROUP BY primaryspaceusage""").fetchdf()
+GROUP BY primaryspaceusage""")
+
+meters_df = run_query("""SELECT meter FROM building_dimension
+ORDER BY meter
+""")
 
 # -------------------------
 # DASHBOARD HEADER
@@ -164,15 +170,14 @@ st.bar_chart(
 st.subheader("Building explorer")
 
 selected_building = st.selectbox(
-    options=building_detail_df["meter"].unique(),
+    options=meters_df["meter"],
     label="Select a building"
 )
 
 st.subheader("Building details")
 
-selected_df = building_detail_df[
-    building_detail_df["meter"] == selected_building
-]
+selected_df = run_query(building_detail_query,[selected_building])
+
 
 
 # -------------------------
